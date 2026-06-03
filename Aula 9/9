@@ -1,0 +1,373 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static Dictionary<string, List<string>> grafo = new Dictionary<string, List<string>>();
+
+    static void CriarGrafoInicial()
+    {
+        AdicionarConexao("São Paulo", "Rio de Janeiro");
+        AdicionarConexao("São Paulo", "Curitiba");
+        AdicionarConexao("São Paulo", "Belo Horizonte");
+
+        AdicionarConexao("Rio de Janeiro", "Belo Horizonte");
+        AdicionarConexao("Rio de Janeiro", "Vitória");
+
+        AdicionarConexao("Belo Horizonte", "Brasília");
+
+        AdicionarConexao("Curitiba", "Florianópolis");
+        AdicionarConexao("Florianópolis", "Porto Alegre");
+
+        AdicionarConexao("Brasília", "Goiânia");
+
+        AdicionarConexao("Salvador", "Recife");
+        AdicionarConexao("Recife", "Fortaleza");
+    }
+
+    static void AdicionarCidade(string cidade)
+    {
+        if (!grafo.ContainsKey(cidade))
+        {
+            grafo[cidade] = new List<string>();
+        }
+    }
+
+    static void AdicionarConexao(string cidade1, string cidade2)
+    {
+        AdicionarCidade(cidade1);
+        AdicionarCidade(cidade2);
+
+        if (!grafo[cidade1].Contains(cidade2))
+            grafo[cidade1].Add(cidade2);
+
+        if (!grafo[cidade2].Contains(cidade1))
+            grafo[cidade2].Add(cidade1);
+    }
+
+    static void ListarCidades()
+    {
+        Console.WriteLine("Cidades e conexões:");
+
+        foreach (var item in grafo)
+        {
+            Console.WriteLine($"  {item.Key}: [{string.Join(", ", item.Value)}]");
+        }
+    }
+
+    static bool ExisteCidade(string cidade)
+    {
+        return grafo.ContainsKey(cidade);
+    }
+
+    static void VerificarConexaoDireta()
+    {
+        Console.Write("Cidade 1: ");
+        string cidade1 = Console.ReadLine();
+
+        Console.Write("Cidade 2: ");
+        string cidade2 = Console.ReadLine();
+
+        if (!ExisteCidade(cidade1) || !ExisteCidade(cidade2))
+        {
+            Console.WriteLine("Uma das cidades não existe no mapa.");
+            return;
+        }
+
+        if (grafo[cidade1].Contains(cidade2))
+            Console.WriteLine($"{cidade1} e {cidade2} possuem conexão direta!");
+        else
+            Console.WriteLine($"{cidade1} e {cidade2} NÃO possuem conexão direta.");
+    }
+
+    static bool DFS(string atual, string destino, HashSet<string> visitados, List<string> ordem)
+    {
+        visitados.Add(atual);
+        ordem.Add(atual);
+
+        if (atual == destino)
+            return true;
+
+        foreach (string vizinho in grafo[atual])
+        {
+            if (!visitados.Contains(vizinho))
+            {
+                if (DFS(vizinho, destino, visitados, ordem))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    static void ExisteRotaDFS()
+    {
+        Console.Write("Origem: ");
+        string origem = Console.ReadLine();
+
+        Console.Write("Destino: ");
+        string destino = Console.ReadLine();
+
+        if (!ExisteCidade(origem) || !ExisteCidade(destino))
+        {
+            Console.WriteLine("Uma das cidades não existe no mapa.");
+            return;
+        }
+
+        HashSet<string> visitados = new HashSet<string>();
+        List<string> ordem = new List<string>();
+
+        bool encontrou = DFS(origem, destino, visitados, ordem);
+
+        Console.WriteLine("DFS visitando: " + string.Join(" -> ", ordem));
+
+        if (encontrou)
+            Console.WriteLine($"Rota encontrada! É possível ir de {origem} até {destino}.");
+        else
+            Console.WriteLine($"Rota NÃO encontrada. Não é possível ir de {origem} até {destino}.");
+    }
+
+    static List<string> BFSMenorRota(string origem, string destino)
+    {
+        Queue<string> fila = new Queue<string>();
+        HashSet<string> visitados = new HashSet<string>();
+        Dictionary<string, string> pai = new Dictionary<string, string>();
+
+        fila.Enqueue(origem);
+        visitados.Add(origem);
+        pai[origem] = null;
+
+        while (fila.Count > 0)
+        {
+            string atual = fila.Dequeue();
+
+            if (atual == destino)
+                break;
+
+            foreach (string vizinho in grafo[atual])
+            {
+                if (!visitados.Contains(vizinho))
+                {
+                    visitados.Add(vizinho);
+                    pai[vizinho] = atual;
+                    fila.Enqueue(vizinho);
+                }
+            }
+        }
+
+        if (!pai.ContainsKey(destino))
+            return null;
+
+        List<string> caminho = new List<string>();
+        string cidade = destino;
+
+        while (cidade != null)
+        {
+            caminho.Add(cidade);
+            cidade = pai[cidade];
+        }
+
+        caminho.Reverse();
+        return caminho;
+    }
+
+    static void MenorRotaBFS()
+    {
+        Console.Write("Origem: ");
+        string origem = Console.ReadLine();
+
+        Console.Write("Destino: ");
+        string destino = Console.ReadLine();
+
+        if (!ExisteCidade(origem) || !ExisteCidade(destino))
+        {
+            Console.WriteLine("Uma das cidades não existe no mapa.");
+            return;
+        }
+
+        List<string> caminho = BFSMenorRota(origem, destino);
+
+        if (caminho == null)
+        {
+            Console.WriteLine($"Não existe rota entre {origem} e {destino}.");
+        }
+        else
+        {
+            Console.WriteLine("Menor rota (BFS): " + string.Join(" -> ", caminho));
+            Console.WriteLine("Paradas: " + (caminho.Count - 1));
+        }
+    }
+
+    static void AdicionarNovaConexao()
+    {
+        Console.Write("Cidade 1: ");
+        string cidade1 = Console.ReadLine();
+
+        Console.Write("Cidade 2: ");
+        string cidade2 = Console.ReadLine();
+
+        AdicionarConexao(cidade1, cidade2);
+
+        Console.WriteLine($"Conexão adicionada: {cidade1} <-> {cidade2}");
+    }
+
+    static void DFSGrupo(string cidade, HashSet<string> visitados, List<string> grupo)
+    {
+        visitados.Add(cidade);
+        grupo.Add(cidade);
+
+        foreach (string vizinho in grafo[cidade])
+        {
+            if (!visitados.Contains(vizinho))
+            {
+                DFSGrupo(vizinho, visitados, grupo);
+            }
+        }
+    }
+
+    static void MostrarGruposIsolados()
+    {
+        HashSet<string> visitados = new HashSet<string>();
+        List<List<string>> grupos = new List<List<string>>();
+
+        foreach (string cidade in grafo.Keys)
+        {
+            if (!visitados.Contains(cidade))
+            {
+                List<string> grupo = new List<string>();
+                DFSGrupo(cidade, visitados, grupo);
+                grupos.Add(grupo);
+            }
+        }
+
+        Console.WriteLine("Grupos de cidades conectadas:");
+
+        for (int i = 0; i < grupos.Count; i++)
+        {
+            Console.WriteLine($"  Grupo {i + 1}: [{string.Join(", ", grupos[i])}]");
+        }
+
+        if (grupos.Count == 1)
+            Console.WriteLine("Todas as cidades estão conectadas!");
+        else
+            Console.WriteLine($"Existem {grupos.Count} grupos isolados.");
+    }
+
+    static void CidadesProximas()
+    {
+        Console.Write("Cidade: ");
+        string origem = Console.ReadLine();
+
+        if (!ExisteCidade(origem))
+        {
+            Console.WriteLine("Cidade não existe no mapa.");
+            return;
+        }
+
+        Queue<string> fila = new Queue<string>();
+        Dictionary<string, int> distancia = new Dictionary<string, int>();
+
+        fila.Enqueue(origem);
+        distancia[origem] = 0;
+
+        while (fila.Count > 0)
+        {
+            string atual = fila.Dequeue();
+
+            foreach (string vizinho in grafo[atual])
+            {
+                if (!distancia.ContainsKey(vizinho))
+                {
+                    distancia[vizinho] = distancia[atual] + 1;
+
+                    if (distancia[vizinho] < 2)
+                        fila.Enqueue(vizinho);
+                }
+            }
+        }
+
+        List<string> umaParada = distancia
+            .Where(x => x.Value == 1)
+            .Select(x => x.Key)
+            .ToList();
+
+        List<string> duasParadas = distancia
+            .Where(x => x.Value == 2)
+            .Select(x => x.Key)
+            .ToList();
+
+        Console.WriteLine($"Cidades alcançáveis com até 2 paradas a partir de {origem}:");
+        Console.WriteLine($"  1 parada: [{string.Join(", ", umaParada)}]");
+        Console.WriteLine($"  2 paradas: [{string.Join(", ", duasParadas)}]");
+    }
+
+    static void Main(string[] args)
+    {
+        CriarGrafoInicial();
+
+        int opcao;
+
+        do
+        {
+            Console.WriteLine("=== Bora Viajar! ===");
+            Console.WriteLine("Menu:");
+            Console.WriteLine("1) listar cidades");
+            Console.WriteLine("2) conexão direta");
+            Console.WriteLine("3) existe rota? (DFS)");
+            Console.WriteLine("4) menor rota (BFS)");
+            Console.WriteLine("5) adicionar conexão");
+            Console.WriteLine("6) grupos isolados");
+            Console.WriteLine("7) cidades próximas");
+            Console.WriteLine("8) sair");
+            Console.Write("> ");
+
+            if (!int.TryParse(Console.ReadLine(), out opcao))
+                opcao = 0;
+
+            Console.WriteLine();
+
+            switch (opcao)
+            {
+                case 1:
+                    ListarCidades();
+                    break;
+
+                case 2:
+                    VerificarConexaoDireta();
+                    break;
+
+                case 3:
+                    ExisteRotaDFS();
+                    break;
+
+                case 4:
+                    MenorRotaBFS();
+                    break;
+
+                case 5:
+                    AdicionarNovaConexao();
+                    break;
+
+                case 6:
+                    MostrarGruposIsolados();
+                    break;
+
+                case 7:
+                    CidadesProximas();
+                    break;
+
+                case 8:
+                    Console.WriteLine("Boa viagem!");
+                    break;
+
+                default:
+                    Console.WriteLine("Opção inválida.");
+                    break;
+            }
+
+            Console.WriteLine();
+
+        } while (opcao != 8);
+    }
+}

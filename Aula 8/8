@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+class Program
+{
+    static Dictionary<string, int> frequenciasAtual = null;
+    static List<HashSet<string>> historicoTextos = new List<HashSet<string>>();
+
+    static Dictionary<string, int> LerTexto()
+    {
+        Console.WriteLine("Digite o texto (linha vazia para encerrar):");
+
+        Dictionary<string, int> frequencias = new Dictionary<string, int>();
+
+        while (true)
+        {
+            string linha = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(linha))
+                break;
+
+            linha = linha.ToLower();
+            linha = Regex.Replace(linha, @"[^\w\s]", "");
+
+            string[] palavras = linha.Split(
+                new char[] { ' ', '\t' },
+                StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string palavra in palavras)
+            {
+                if (frequencias.ContainsKey(palavra))
+                    frequencias[palavra]++;
+                else
+                    frequencias[palavra] = 1;
+            }
+        }
+
+        return frequencias;
+    }
+
+    static void MostrarResultado(Dictionary<string, int> frequencias)
+    {
+        int totalPalavras = frequencias.Values.Sum();
+        int distintas = frequencias.Count;
+
+        Console.WriteLine();
+        Console.WriteLine("=== Resultado ===");
+        Console.WriteLine($"Total de palavras: {totalPalavras}");
+        Console.WriteLine($"Palavras distintas: {distintas}");
+        Console.WriteLine();
+
+        Console.WriteLine("Top 10 palavras mais frequentes:");
+
+        var top10 = frequencias
+            .OrderByDescending(p => p.Value)
+            .ThenBy(p => p.Key)
+            .Take(10)
+            .ToList();
+
+        int posicao = 1;
+
+        foreach (var item in top10)
+        {
+            Console.WriteLine(
+                $"{posicao,2}. \"{item.Key}\" - {item.Value} ocorrencia(s)");
+            posicao++;
+        }
+
+        Console.WriteLine();
+    }
+
+    static void BuscarPalavra()
+    {
+        if (frequenciasAtual == null)
+        {
+            Console.WriteLine("Nenhum texto foi processado ainda.");
+            return;
+        }
+
+        Console.Write("Qual palavra? ");
+        string palavra = Console.ReadLine().ToLower();
+
+        if (frequenciasAtual.ContainsKey(palavra))
+        {
+            Console.WriteLine($"\"{palavra}\" aparece {frequenciasAtual[palavra]} vez(es)");
+        }
+        else
+        {
+            Console.WriteLine($"\"{palavra}\" aparece 0 vez(es)");
+        }
+    }
+
+    static void CompararTextos()
+    {
+        if (historicoTextos.Count < 2)
+        {
+            Console.WriteLine("É necessário processar pelo menos dois textos.");
+            return;
+        }
+
+        HashSet<string> intersecao =
+            new HashSet<string>(historicoTextos[0]);
+
+        for (int i = 1; i < historicoTextos.Count; i++)
+        {
+            intersecao.IntersectWith(historicoTextos[i]);
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Palavras em comum:");
+
+        if (intersecao.Count == 0)
+        {
+            Console.WriteLine("Nenhuma palavra encontrada.");
+        }
+        else
+        {
+            foreach (string palavra in intersecao.OrderBy(p => p))
+            {
+                Console.WriteLine(palavra);
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+    static void Main(string[] args)
+    {
+        int opcao;
+
+        do
+        {
+            Console.WriteLine("Menu:");
+            Console.WriteLine("1) Novo texto");
+            Console.WriteLine("2) Buscar palavra");
+            Console.WriteLine("3) Comparar textos");
+            Console.WriteLine("4) Sair");
+            Console.Write("> ");
+
+            if (!int.TryParse(Console.ReadLine(), out opcao))
+            {
+                opcao = 0;
+            }
+
+            Console.WriteLine();
+
+            switch (opcao)
+            {
+                case 1:
+
+                    frequenciasAtual = LerTexto();
+
+                    historicoTextos.Add(
+                        new HashSet<string>(frequenciasAtual.Keys));
+
+                    MostrarResultado(frequenciasAtual);
+
+                    break;
+
+                case 2:
+
+                    BuscarPalavra();
+
+                    break;
+
+                case 3:
+
+                    CompararTextos();
+
+                    break;
+
+                case 4:
+
+                    Console.WriteLine("Tchau!");
+                    break;
+
+                default:
+
+                    Console.WriteLine("Opção inválida.");
+                    break;
+            }
+
+            Console.WriteLine();
+
+        } while (opcao != 4);
+    }
+}

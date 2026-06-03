@@ -1,0 +1,264 @@
+using System;
+
+class Pokemon
+{
+    public string Nome;
+    public string Tipo;
+    public int Vida;
+    public int Ataque;
+    public int Defesa;
+
+    public Pokemon(string nome, string tipo, int vida, int ataque, int defesa)
+    {
+        Nome = nome;
+        Tipo = tipo;
+        Vida = vida;
+        Ataque = ataque;
+        Defesa = defesa;
+    }
+
+    public void ExibirStatus()
+    {
+        Console.WriteLine($"{Nome} | Tipo: {Tipo} | Vida: {Vida} | Ataque: {Ataque} | Defesa: {Defesa}");
+    }
+
+    public virtual void Atacar(Pokemon alvo)
+    {
+        int dano = Ataque - alvo.Defesa;
+
+        if (dano < 1)
+            dano = 1;
+
+        alvo.Vida -= dano;
+
+        if (alvo.Vida < 0)
+            alvo.Vida = 0;
+
+        Console.WriteLine($"{Nome} atacou {alvo.Nome} e causou {dano} de dano.");
+        Console.WriteLine($"{alvo.Nome} agora esta com {alvo.Vida} de vida.");
+    }
+}
+
+class PokemonFogo : Pokemon
+{
+    public PokemonFogo(string nome, int vida, int ataque, int defesa)
+        : base(nome, "Fogo", vida, ataque, defesa)
+    {
+    }
+
+    public override void Atacar(Pokemon alvo)
+    {
+        int dano = Ataque - alvo.Defesa + 2;
+
+        if (dano < 1)
+            dano = 1;
+
+        alvo.Vida -= dano;
+
+        if (alvo.Vida < 0)
+            alvo.Vida = 0;
+
+        Console.WriteLine($"{Nome} usou ataque de fogo!");
+        Console.WriteLine($"{Nome} atacou {alvo.Nome} e causou {dano} de dano.");
+        Console.WriteLine($"{alvo.Nome} agora esta com {alvo.Vida} de vida.");
+    }
+}
+
+class PokemonAgua : Pokemon
+{
+    public PokemonAgua(string nome, int vida, int ataque, int defesa)
+        : base(nome, "Agua", vida, ataque, defesa)
+    {
+    }
+
+    public override void Atacar(Pokemon alvo)
+    {
+        int dano = Ataque - alvo.Defesa;
+
+        if (dano < 1)
+            dano = 1;
+
+        alvo.Vida -= dano;
+
+        if (alvo.Vida < 0)
+            alvo.Vida = 0;
+
+        Vida += 2;
+
+        Console.WriteLine($"{Nome} usou ataque de agua!");
+        Console.WriteLine($"{Nome} atacou {alvo.Nome} e causou {dano} de dano.");
+        Console.WriteLine($"{Nome} recuperou 2 de vida.");
+        Console.WriteLine($"{alvo.Nome} agora esta com {alvo.Vida} de vida.");
+    }
+}
+
+class PokemonGrama : Pokemon
+{
+    private static Random random = new Random();
+
+    public PokemonGrama(string nome, int vida, int ataque, int defesa)
+        : base(nome, "Grama", vida, ataque, defesa)
+    {
+    }
+
+    public override void Atacar(Pokemon alvo)
+    {
+        int dano = Ataque - alvo.Defesa;
+
+        if (dano < 1)
+            dano = 1;
+
+        int chance = random.Next(1, 101);
+
+        if (chance <= 20)
+        {
+            dano *= 2;
+            Console.WriteLine($"{Nome} acertou um ataque critico!");
+        }
+
+        alvo.Vida -= dano;
+
+        if (alvo.Vida < 0)
+            alvo.Vida = 0;
+
+        Console.WriteLine($"{Nome} usou ataque de grama!");
+        Console.WriteLine($"{Nome} atacou {alvo.Nome} e causou {dano} de dano.");
+        Console.WriteLine($"{alvo.Nome} agora esta com {alvo.Vida} de vida.");
+    }
+}
+
+class No
+{
+    public Pokemon Pokemon;
+    public No Proximo;
+
+    public No(Pokemon pokemon)
+    {
+        Pokemon = pokemon;
+        Proximo = null;
+    }
+}
+
+class ListaLigadaPokemon
+{
+    private No inicio;
+
+    public void Adicionar(Pokemon pokemon)
+    {
+        No novo = new No(pokemon);
+
+        if (inicio == null)
+        {
+            inicio = novo;
+        }
+        else
+        {
+            No atual = inicio;
+
+            while (atual.Proximo != null)
+            {
+                atual = atual.Proximo;
+            }
+
+            atual.Proximo = novo;
+        }
+    }
+
+    public void Listar()
+    {
+        No atual = inicio;
+        int indice = 0;
+
+        while (atual != null)
+        {
+            Console.Write($"{indice} - ");
+            atual.Pokemon.ExibirStatus();
+            atual = atual.Proximo;
+            indice++;
+        }
+    }
+
+    public Pokemon Escolher(int indice)
+    {
+        No atual = inicio;
+        int contador = 0;
+
+        while (atual != null)
+        {
+            if (contador == indice)
+                return atual.Pokemon;
+
+            atual = atual.Proximo;
+            contador++;
+        }
+
+        return null;
+    }
+}
+
+class Treinador
+{
+    public string Nome;
+    public ListaLigadaPokemon Pokemons;
+
+    public Treinador(string nome)
+    {
+        Nome = nome;
+        Pokemons = new ListaLigadaPokemon();
+    }
+
+    public void AdicionarPokemon(Pokemon p)
+    {
+        Pokemons.Adicionar(p);
+    }
+
+    public void ListarPokemons()
+    {
+        Console.WriteLine($"Pokemons de {Nome}:");
+        Pokemons.Listar();
+    }
+
+    public Pokemon EscolherPokemon(int indice)
+    {
+        return Pokemons.Escolher(indice);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Treinador ash = new Treinador("Ash");
+        Treinador misty = new Treinador("Misty");
+
+        ash.AdicionarPokemon(new PokemonFogo("Charmander", 20, 7, 2));
+        ash.AdicionarPokemon(new PokemonGrama("Bulbasaur", 22, 6, 3));
+
+        misty.AdicionarPokemon(new PokemonAgua("Squirtle", 20, 6, 2));
+        misty.AdicionarPokemon(new PokemonGrama("Oddish", 18, 5, 2));
+
+        Pokemon p1 = ash.EscolherPokemon(0);
+        Pokemon p2 = misty.EscolherPokemon(0);
+
+        Console.WriteLine($"{ash.Nome} escolheu {p1.Nome}!");
+        Console.WriteLine($"{misty.Nome} escolheu {p2.Nome}!");
+        Console.WriteLine();
+
+        while (p1.Vida > 0 && p2.Vida > 0)
+        {
+            p1.Atacar(p2);
+            Console.WriteLine();
+
+            if (p2.Vida <= 0)
+                break;
+
+            p2.Atacar(p1);
+            Console.WriteLine();
+        }
+
+        if (p1.Vida > 0)
+            Console.WriteLine($"{p1.Nome} venceu a batalha!");
+        else
+            Console.WriteLine($"{p2.Nome} venceu a batalha!");
+    }
+}

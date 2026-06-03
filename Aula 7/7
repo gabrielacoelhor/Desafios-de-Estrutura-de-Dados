@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+
+public class BSTNode
+{
+    public int Key;
+    public BSTNode Left;
+    public BSTNode Right;
+
+    public BSTNode(int key)
+    {
+        Key = key;
+    }
+}
+
+public class BST
+{
+    public BSTNode Root;
+
+    public void Insert(int value)
+    {
+        Root = Insert(Root, value);
+    }
+
+    private BSTNode Insert(BSTNode node, int value)
+    {
+        if (node == null)
+            return new BSTNode(value);
+
+        if (value < node.Key)
+            node.Left = Insert(node.Left, value);
+        else if (value > node.Key)
+            node.Right = Insert(node.Right, value);
+
+        return node;
+    }
+
+    public int Height()
+    {
+        return Height(Root);
+    }
+
+    private int Height(BSTNode node)
+    {
+        if (node == null)
+            return 0;
+
+        int left = Height(node.Left);
+        int right = Height(node.Right);
+
+        return 1 + Math.Max(left, right);
+    }
+}
+
+public class AVLNode
+{
+    public int Key;
+    public int Height;
+    public AVLNode Left;
+    public AVLNode Right;
+
+    public AVLNode(int key)
+    {
+        Key = key;
+        Height = 1;
+    }
+}
+
+public class AVL
+{
+    public AVLNode Root;
+
+    private int GetHeight(AVLNode node)
+    {
+        if (node == null)
+            return 0;
+
+        return node.Height;
+    }
+
+    private int GetBalance(AVLNode node)
+    {
+        if (node == null)
+            return 0;
+
+        return GetHeight(node.Left) - GetHeight(node.Right);
+    }
+
+    private AVLNode RotateRight(AVLNode y)
+    {
+        AVLNode x = y.Left;
+        AVLNode temp = x.Right;
+
+        x.Right = y;
+        y.Left = temp;
+
+        y.Height = 1 + Math.Max(GetHeight(y.Left), GetHeight(y.Right));
+        x.Height = 1 + Math.Max(GetHeight(x.Left), GetHeight(x.Right));
+
+        return x;
+    }
+
+    private AVLNode RotateLeft(AVLNode x)
+    {
+        AVLNode y = x.Right;
+        AVLNode temp = y.Left;
+
+        y.Left = x;
+        x.Right = temp;
+
+        x.Height = 1 + Math.Max(GetHeight(x.Left), GetHeight(x.Right));
+        y.Height = 1 + Math.Max(GetHeight(y.Left), GetHeight(y.Right));
+
+        return y;
+    }
+
+    public void Insert(int value)
+    {
+        Root = Insert(Root, value);
+    }
+
+    private AVLNode Insert(AVLNode node, int value)
+    {
+        if (node == null)
+            return new AVLNode(value);
+
+        if (value < node.Key)
+            node.Left = Insert(node.Left, value);
+        else if (value > node.Key)
+            node.Right = Insert(node.Right, value);
+        else
+            return node;
+
+        node.Height = 1 + Math.Max(GetHeight(node.Left), GetHeight(node.Right));
+
+        int balance = GetBalance(node);
+
+        if (balance > 1 && value < node.Left.Key)
+            return RotateRight(node);
+
+        if (balance < -1 && value > node.Right.Key)
+            return RotateLeft(node);
+
+        if (balance > 1 && value > node.Left.Key)
+        {
+            node.Left = RotateLeft(node.Left);
+            return RotateRight(node);
+        }
+
+        if (balance < -1 && value < node.Right.Key)
+        {
+            node.Right = RotateRight(node.Right);
+            return RotateLeft(node);
+        }
+
+        return node;
+    }
+
+    public int Height()
+    {
+        return GetHeight(Root);
+    }
+}
+
+public class Program
+{
+    static List<int> GerarNumerosDistintos(int quantidade)
+    {
+        Random random = new Random();
+        HashSet<int> numeros = new HashSet<int>();
+
+        while (numeros.Count < quantidade)
+        {
+            numeros.Add(random.Next(1, quantidade * 100));
+        }
+
+        return new List<int>(numeros);
+    }
+
+    static void ExecutarSimulacao()
+    {
+        Console.Write("Digite a quantidade de amostras: ");
+        int A = int.Parse(Console.ReadLine());
+
+        Console.Write("Digite a quantidade de elementos para cada amostra: ");
+        int N = int.Parse(Console.ReadLine());
+
+        double somaAlturasBST = 0;
+        double somaAlturasAVL = 0;
+
+        double somaTempoBST = 0;
+        double somaTempoAVL = 0;
+
+        for (int i = 0; i < A; i++)
+        {
+            List<int> valores = GerarNumerosDistintos(N);
+
+            BST bst = new BST();
+            AVL avl = new AVL();
+
+            Stopwatch swBST = Stopwatch.StartNew();
+
+            foreach (int valor in valores)
+            {
+                bst.Insert(valor);
+            }
+
+            swBST.Stop();
+
+            Stopwatch swAVL = Stopwatch.StartNew();
+
+            foreach (int valor in valores)
+            {
+                avl.Insert(valor);
+            }
+
+            swAVL.Stop();
+
+            somaAlturasBST += bst.Height();
+            somaAlturasAVL += avl.Height();
+
+            somaTempoBST += swBST.Elapsed.TotalMilliseconds;
+            somaTempoAVL += swAVL.Elapsed.TotalMilliseconds;
+        }
+
+        double mediaAlturaBST = somaAlturasBST / A;
+        double mediaAlturaAVL = somaAlturasAVL / A;
+        double mediaAlturaGeral = (mediaAlturaBST + mediaAlturaAVL) / 2;
+
+        double mediaTempoBST = somaTempoBST / A;
+        double mediaTempoAVL = somaTempoAVL / A;
+        double mediaTempoGeral = (mediaTempoBST + mediaTempoAVL) / 2;
+
+        Console.WriteLine();
+        Console.WriteLine($"Experimento com A = {A} e N = {N}");
+        Console.WriteLine("----------------------------------");
+        Console.WriteLine($"Altura media geral: {mediaAlturaGeral:F2}");
+        Console.WriteLine($"Tempo medio geral de construcao: {mediaTempoGeral:F4} ms");
+        Console.WriteLine("---");
+        Console.WriteLine($"Altura media BST comum: {mediaAlturaBST:F2}");
+        Console.WriteLine($"Tempo medio de construcao BST: {mediaTempoBST:F4} ms");
+        Console.WriteLine("---");
+        Console.WriteLine($"Altura media AVL: {mediaAlturaAVL:F2}");
+        Console.WriteLine($"Tempo medio de construcao AVL: {mediaTempoAVL:F4} ms");
+        Console.WriteLine("----------------------------------");
+    }
+
+    public static void Main(string[] args)
+    {
+        int opcao;
+
+        do
+        {
+            Console.WriteLine("Menu: 1) nova simulacao ou 2) sair");
+            Console.Write("> ");
+            opcao = int.Parse(Console.ReadLine());
+
+            if (opcao == 1)
+            {
+                ExecutarSimulacao();
+                Console.WriteLine();
+            }
+            else if (opcao == 2)
+            {
+                Console.WriteLine("Tchau!");
+            }
+            else
+            {
+                Console.WriteLine("Opcao invalida.");
+            }
+
+        } while (opcao != 2);
+    }
+}

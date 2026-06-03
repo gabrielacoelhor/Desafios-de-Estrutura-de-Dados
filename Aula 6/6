@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+
+public class Node
+{
+    public int Key { get; set; }
+    public Node Left { get; set; }
+    public Node Right { get; set; }
+
+    public Node(int key)
+    {
+        Key = key;
+    }
+}
+
+public class BST
+{
+    public Node Root { get; set; }
+
+    public void Insert(int value)
+    {
+        Root = InsertRec(Root, value);
+    }
+
+    private Node InsertRec(Node node, int value)
+    {
+        if (node == null)
+            return new Node(value);
+
+        if (value < node.Key)
+            node.Left = InsertRec(node.Left, value);
+        else if (value > node.Key)
+            node.Right = InsertRec(node.Right, value);
+
+        return node;
+    }
+
+    public Node Search(int value)
+    {
+        Node atual = Root;
+
+        while (atual != null)
+        {
+            if (value == atual.Key)
+                return atual;
+
+            if (value < atual.Key)
+                atual = atual.Left;
+            else
+                atual = atual.Right;
+        }
+
+        return null;
+    }
+
+    public Node MaximoIterativo()
+    {
+        if (Root == null) return null;
+
+        Node atual = Root;
+
+        while (atual.Right != null)
+            atual = atual.Right;
+
+        return atual;
+    }
+
+    public Node MinimoIterativo()
+    {
+        if (Root == null) return null;
+
+        Node atual = Root;
+
+        while (atual.Left != null)
+            atual = atual.Left;
+
+        return atual;
+    }
+
+    public Node MaximoRecursivo()
+    {
+        return MaximoRecursivo(Root);
+    }
+
+    private Node MaximoRecursivo(Node node)
+    {
+        if (node == null || node.Right == null)
+            return node;
+
+        return MaximoRecursivo(node.Right);
+    }
+
+    public Node MinimoRecursivo()
+    {
+        return MinimoRecursivo(Root);
+    }
+
+    private Node MinimoRecursivo(Node node)
+    {
+        if (node == null || node.Left == null)
+            return node;
+
+        return MinimoRecursivo(node.Left);
+    }
+
+    public void PrintInOrderRecursivo()
+    {
+        PrintInOrderRecursivo(Root);
+        Console.WriteLine();
+    }
+
+    private void PrintInOrderRecursivo(Node node)
+    {
+        if (node == null) return;
+
+        PrintInOrderRecursivo(node.Left);
+        Console.Write(node.Key + " ");
+        PrintInOrderRecursivo(node.Right);
+    }
+
+    public void PrintInOrderIterativo()
+    {
+        Stack<Node> pilha = new Stack<Node>();
+        Node atual = Root;
+
+        while (atual != null || pilha.Count > 0)
+        {
+            while (atual != null)
+            {
+                pilha.Push(atual);
+                atual = atual.Left;
+            }
+
+            atual = pilha.Pop();
+            Console.Write(atual.Key + " ");
+            atual = atual.Right;
+        }
+
+        Console.WriteLine();
+    }
+
+    public void CoolPrint()
+    {
+        CoolPrint(Root, 0);
+    }
+
+    private void CoolPrint(Node node, int nivel)
+    {
+        if (node == null) return;
+
+        Console.WriteLine(new string(' ', nivel * 4) + node.Key);
+
+        CoolPrint(node.Left, nivel + 1);
+        CoolPrint(node.Right, nivel + 1);
+    }
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        BST bst = new BST();
+
+        bst.Insert(15);
+        bst.Insert(10);
+        bst.Insert(8);
+        bst.Insert(12);
+        bst.Insert(20);
+        bst.Insert(21);
+
+        Console.WriteLine("In-order recursivo:");
+        bst.PrintInOrderRecursivo();
+
+        Console.WriteLine("In-order iterativo:");
+        bst.PrintInOrderIterativo();
+
+        Console.WriteLine("Menor valor recursivo: " + bst.MinimoRecursivo().Key);
+        Console.WriteLine("Menor valor iterativo: " + bst.MinimoIterativo().Key);
+
+        Console.WriteLine("Maior valor recursivo: " + bst.MaximoRecursivo().Key);
+        Console.WriteLine("Maior valor iterativo: " + bst.MaximoIterativo().Key);
+
+        Console.WriteLine("Visualizacao mais legal:");
+        bst.CoolPrint();
+    }
+}

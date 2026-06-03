@@ -1,0 +1,78 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct no {
+    int info;
+    struct no *prox;
+};
+
+struct no *novoNo(int info) {
+    struct no *novo = malloc(sizeof(struct no));
+
+    if (novo == NULL) {
+        return NULL;
+    }
+
+    novo->info = info;
+    novo->prox = NULL;
+
+    return novo;
+}
+
+struct no *insert_first(struct no *lista, int info) {
+    struct no *novo = novoNo(info);
+
+    if (novo == NULL) {
+        return lista;
+    }
+
+    novo->prox = lista;
+
+    return novo;
+}
+
+void print_list(struct no *lista) {
+    struct no *curr = lista;
+
+    while (curr != NULL) {
+        printf("%d ", curr->info);
+        curr = curr->prox;
+    }
+
+    printf("\n");
+}
+
+struct no *reverse_list(struct no *lista) {
+    struct no *anterior = NULL;
+    struct no *atual = lista;
+    struct no *proximo = NULL;
+
+    while (atual != NULL) {
+        proximo = atual->prox;
+        atual->prox = anterior;
+        anterior = atual;
+        atual = proximo;
+    }
+
+    return anterior;
+}
+
+int main() {
+    struct no *lista = NULL;
+
+    lista = insert_first(lista, 50);
+    lista = insert_first(lista, 40);
+    lista = insert_first(lista, 30);
+    lista = insert_first(lista, 20);
+    lista = insert_first(lista, 10);
+
+    printf("Lista original: ");
+    print_list(lista);
+
+    lista = reverse_list(lista);
+
+    printf("Lista invertida: ");
+    print_list(lista);
+
+    return 0;
+}

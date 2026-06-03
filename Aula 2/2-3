@@ -1,0 +1,105 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct no {
+    int info;
+    struct no *prox;
+} No;
+
+typedef No *Celula;
+
+typedef struct lista {
+    Celula inicio;
+    Celula fim;
+} Lista;
+
+typedef Lista *ListaLigada;
+
+ListaLigada novaLista() {
+    ListaLigada l = malloc(sizeof(Lista));
+    if (!l) return NULL;
+    l->inicio = NULL;
+    l->fim = NULL;
+    return l;
+}
+
+Celula novaCelula(int info) {
+    Celula celula = (Celula) malloc(sizeof(No));
+    celula->info = info;
+    celula->prox = NULL;
+    return celula;
+}
+
+void llPrint(ListaLigada lista) {
+    for (Celula aux = lista->inicio; aux != NULL; aux = aux->prox) {
+        printf("%d", aux->info);
+        if (aux->prox != NULL)
+            printf(" -> ");
+    }
+    printf("\n");
+}
+
+void llInsereNoFim(ListaLigada lista, int info) {
+    Celula nova = novaCelula(info);
+
+    if (lista->inicio == NULL) {
+        lista->inicio = nova;
+        lista->fim = nova;
+        return;
+    }
+
+    lista->fim->prox = nova;
+    lista->fim = nova;
+}
+
+void insereOrdenado(ListaLigada lista, int valor) {
+    Celula nova = novaCelula(valor);
+
+    if (lista->inicio == NULL) {
+        lista->inicio = nova;
+        lista->fim = nova;
+        return;
+    }
+
+    if (valor <= lista->inicio->info) {
+        nova->prox = lista->inicio;
+        lista->inicio = nova;
+        return;
+    }
+
+    Celula atual = lista->inicio;
+
+    while (atual->prox != NULL && atual->prox->info < valor) {
+        atual = atual->prox;
+    }
+
+    nova->prox = atual->prox;
+    atual->prox = nova;
+
+    if (nova->prox == NULL) {
+        lista->fim = nova;
+    }
+}
+
+int main() {
+    ListaLigada lista = novaLista();
+
+    llInsereNoFim(lista, 10);
+    llInsereNoFim(lista, 20);
+    llInsereNoFim(lista, 30);
+    llInsereNoFim(lista, 40);
+    llInsereNoFim(lista, 50);
+
+    printf("Lista original:\n");
+    llPrint(lista);
+
+    insereOrdenado(lista, 25);
+    insereOrdenado(lista, 5);
+    insereOrdenado(lista, 60);
+    insereOrdenado(lista, 35);
+
+    printf("Lista apos insercoes:\n");
+    llPrint(lista);
+
+    return 0;
+}

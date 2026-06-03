@@ -1,0 +1,104 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct no {
+    int info;
+    struct no *prox;
+} No;
+
+typedef No *Celula;
+
+typedef struct lista {
+    Celula inicio;
+    Celula fim;
+} Lista;
+
+typedef Lista *ListaLigada;
+
+ListaLigada novaLista() {
+    ListaLigada l = malloc(sizeof(Lista));
+    if (!l) return NULL;
+    l->inicio = NULL;
+    l->fim = NULL;
+    return l;
+}
+
+Celula novaCelula(int info) {
+    Celula celula = (Celula) malloc(sizeof(No));
+    celula->info = info;
+    celula->prox = NULL;
+    return celula;
+}
+
+void llPrint(ListaLigada lista) {
+    for (Celula aux = lista->inicio; aux != NULL; aux = aux->prox) {
+        printf("%d", aux->info);
+        if (aux->prox != NULL)
+            printf(" -> ");
+    }
+    printf("\n");
+}
+
+void llInsereNoFim(ListaLigada lista, int info) {
+    Celula nova = novaCelula(info);
+
+    if (lista->inicio == NULL) {
+        lista->inicio = nova;
+        lista->fim = nova;
+        return;
+    }
+
+    lista->fim->prox = nova;
+    lista->fim = nova;
+}
+
+void bubbleSort(ListaLigada lista) {
+    if (lista == NULL || lista->inicio == NULL) {
+        return;
+    }
+
+    int trocou;
+
+    do {
+        trocou = 0;
+
+        Celula atual = lista->inicio;
+
+        while (atual->prox != NULL) {
+            if (atual->info > atual->prox->info) {
+                int temp = atual->info;
+                atual->info = atual->prox->info;
+                atual->prox->info = temp;
+                trocou = 1;
+            }
+
+            atual = atual->prox;
+        }
+
+    } while (trocou);
+}
+
+int main() {
+    ListaLigada lista = novaLista();
+
+    llInsereNoFim(lista, 8);
+    llInsereNoFim(lista, 3);
+    llInsereNoFim(lista, 10);
+    llInsereNoFim(lista, 1);
+    llInsereNoFim(lista, 6);
+    llInsereNoFim(lista, 2);
+    llInsereNoFim(lista, 9);
+    llInsereNoFim(lista, 4);
+    llInsereNoFim(lista, 5);
+    llInsereNoFim(lista, 7);
+
+    printf("Lista original:\n");
+    llPrint(lista);
+
+    bubbleSort(lista);
+
+    printf("Lista ordenada:\n");
+    llPrint(lista);
+
+    return 0;
+}
